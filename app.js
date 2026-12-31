@@ -347,51 +347,38 @@
     try { sessionStorage.setItem(gateKey(url), "1"); } catch (e) {}
   }
   function isZip(url) { return /\.zip(?:\.b64)?$/i.test(String(url || "")); }
-  function showGateNote(blobUrl) {
-    var note = $("gate-note"), link = $("gate-link");
-    if (link && blobUrl) link.href = blobUrl;
-    if (note) note.hidden = false;
+  function relativeFile(url) {
+    var path = "";
+    try { path = decodeURIComponent(new URL(url, location.href).pathname); }
+    catch (e) { path = String(url || "").split(/[?#]/)[0]; }
+    var i = path.indexOf("files/");
+    return i > -1 ? path.slice(i) : path.replace(/^\/+/, "");
+  }
+  function viewerUrl(url) {
+    return "viewer.html?file=" + encodeURIComponent(relativeFile(url)) +
+      "&name=" + encodeURIComponent(originalName(url));
   }
 
-  /* Open the decoded PDF itself (not just a download): in the pre-opened
-     window when given one, otherwise in this tab, so when the user comes
-     back from Instagram the PDF is open and waiting. ZIPs download. */
-  function openB64(url, win) {
-    return fetchB64Blob(url).then(function (blob) {
-      var objectUrl = URL.createObjectURL(blob);
-      showGateNote(objectUrl);
-      if (isZip(url)) {
-        if (win && !win.closed) win.close();
-        var a = document.createElement("a");
-        a.href = objectUrl;
-        a.download = originalName(url);
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        return objectUrl;
-      }
-      if (win && !win.closed) win.location.href = objectUrl;
-      else location.href = objectUrl;
-      return objectUrl;
-    }).catch(function () {
-      if (win && !win.closed) win.close();
-      showGateNote(null);
-      throw new Error("open failed");
-    });
+  /* PDFs open on viewer.html in THIS tab. Navigating to a real page (not a
+     blob URL) is what survives the trip to Instagram and back on phones:
+     returning lands on the viewer with the PDF, never on the gate.
+     ZIPs download and the user stays on this page, gate closed. */
+  function goToFile(url) {
+    if (isZip(url)) {
+      if (isB64(url)) downloadB64(url).catch(function () { location.href = url; });
+      else location.href = url;
+      return;
+    }
+    if (isB64(url)) { location.href = viewerUrl(url); return; }
+    location.href = url;
   }
 
   function openGate(url, trigger) {
     currentFile = url;
     lastFocus = trigger || null;
-    if (gatePassed(url)) {                       // already clicked follow once:
-      var win = isZip(url) ? null : pop("about:blank");  // pre-open synchronously
-      if (isB64(url)) openB64(url, win).catch(function () {});
-      else if (win) win.location.href = url;
-      else location.href = url;
-      return;
-    }
+    if (gatePassed(url)) { goToFile(url); return; }  // follow already clicked once
     var link = $("gate-link"), note = $("gate-note"), g = $("gate");
-    if (link) link.href = url;
+    if (link) link.href = isB64(url) && !isZip(url) ? viewerUrl(url) : url;
     if (note) note.hidden = true;
     g.hidden = false;
     document.body.style.overflow = "hidden";
@@ -401,46 +388,35 @@
   function closeGate() {
     $("gate").hidden = true;
     document.body.style.overflow = "";
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
   function setupGate() {
     var g = $("gate");
-    $("gate-x").addEventListener("click", closeGate);
+    $("gate-x").addEventListener("click", function () {
+      closeGate();
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    });
     var gateLink = $("gate-link");
     if (gateLink) gateLink.addEventListener("click", function (e) {
-      if (/^blob:/.test(gateLink.href)) return;  // decoded PDF: link opens it directly
-      if (isB64(currentFile)) {
-        e.preventDefault();
-        markGatePassed(currentFile);
-        var win = isZip(currentFile) ? null : pop("about:blank");
-        openB64(currentFile, win).catch(function () {});
-      }
+      e.preventDefault();
+      var file = currentFile;
+      markGatePassed(file);
+      closeGate();
+      goToFile(file);
     });
     g.addEventListener("click", function (e) { if (e.target === g) closeGate(); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !g.hidden) closeGate();
     });
     $("gate-follow").addEventListener("click", function () {
-      var follow = B.followUrl || "#";
-      markGatePassed(currentFile);               // one click is enough, follow or not
-      var w = pop(follow);                       // Instagram opens in a new tab/app
-      if (!w) {                                  // popup blocked: remember the file,
-        try { sessionStorage.setItem("rf_open_file", currentFile); } catch (e) {}
-        showGateNote(null);
-        location.href = follow;                  // PDF opens here when user returns
-        return;
-      }
-      showGateNote(null);                        // fallback link stays visible in gate
-      if (isB64(currentFile)) {
-        // PDF opens in THIS tab: returning from Instagram lands on the PDF.
-        openB64(currentFile, null).catch(function () {});
-      } else if (isZip(currentFile)) {
-        pop(currentFile);
-      } else {
-        location.href = currentFile;
-      }
+      var file = currentFile;
+      markGatePassed(file);          // one tap is enough, follow or not
+      closeGate();                   // gate band, turant — wapas aane par nahi milega
+      pop(B.followUrl || "#");       // Instagram naye tab/app mein
+      goToFile(file);                // PDF isi page par viewer mein khul jata hai
     });
+    // Back/forward cache se page wapas aaye to gate kabhi khula na mile.
+    window.addEventListener("pageshow", function () { closeGate(); });
   }
 
   function setDate() {
@@ -457,8 +433,8 @@
       if (pending) {
         sessionStorage.removeItem("rf_open_file");
         currentFile = pending;
-        if (isB64(pending)) openB64(pending, null).catch(function () {});
-        else { location.href = pending; return; }
+        goToFile(pending);
+        return;
       }
     } catch (e) {}
 

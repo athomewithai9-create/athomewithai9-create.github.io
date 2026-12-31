@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="cream">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guide · RepoFindss</title>
+<meta name="theme-color" content="#FDFBF7">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .viewer-wrap{max-width:860px;margin:0 auto;padding:14px 14px 28px}
+  .viewer-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .viewer-title{font:900 20px/1.2 var(--serif);margin:0;word-break:break-word}
+  .viewer-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .viewer-actions .btn{cursor:pointer}
+  .viewer-status{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+    box-shadow:var(--shadow);padding:18px;text-align:center;color:var(--muted)}
+  .viewer-frame{display:none;width:100%;height:calc(100dvh - 150px);min-height:480px;border:1px solid var(--border);
+    border-radius:16px;background:#fff;box-shadow:var(--shadow)}
+  .viewer-frame.ready{display:block}
+  .viewer-tip{color:var(--soft);font-size:13.5px;text-align:center;margin:12px 4px 0}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="dots"></i><i class="grain"></i></div>
+<main class="viewer-wrap">
+  <div class="viewer-bar">
+    <a class="btn ghost" href="./">← Wapas guides</a>
+    <h1 class="viewer-title" id="viewer-title">Guide</h1>
+    <div class="viewer-actions">
+      <button class="btn ghost" id="open-btn" type="button" disabled>PDF alag tab mein kholo</button>
+      <button class="btn primary" id="download-btn" type="button" disabled>Download PDF</button>
+    </div>
+  </div>
+  <p class="viewer-status" id="viewer-status">PDF khul raha hai… ek second ruko.</p>
+  <iframe class="viewer-frame" id="viewer-frame" title="PDF guide"></iframe>
+  <p class="viewer-tip">PDF neeche na dikhe to upar <b>Download PDF</b> ya <b>PDF alag tab mein kholo</b> dabao.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var file = params.get("file") || "";
+  var name = (params.get("name") || "guide.pdf").replace(/[\\/:*?"<>|]/g, "_");
+  var status = document.getElementById("viewer-status");
+  var frame = document.getElementById("viewer-frame");
+  var downloadBtn = document.getElementById("download-btn");
+  var openBtn = document.getElementById("open-btn");
+  document.getElementById("viewer-title").textContent = name;
+  document.title = name + " · RepoFindss";
+
+  // Only our own guide files may be opened here.
+  if (!/^files\/[A-Za-z0-9._-]+\.pdf\.b64$/i.test(file)) {
+    status.textContent = "Ye guide link sahi nahi hai. Wapas jaakar guide phir se kholo.";
+    return;
+  }
+
+  fetch(file).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.text();
+  }).then(function (text) {
+    var binary = atob(text.replace(/\s+/g, ""));
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    var blob = new Blob([bytes], { type: "application/pdf" });
+    var objectUrl = URL.createObjectURL(blob);
+
+    frame.src = objectUrl;
+    frame.classList.add("ready");
+    status.hidden = true;
+
+    downloadBtn.disabled = false;
+    downloadBtn.addEventListener("click", function () {
+      var a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+    openBtn.disabled = false;
+    openBtn.addEventListener("click", function () {
+      window.open(objectUrl, "_blank");
+    });
+  }).catch(function () {
+    status.textContent = "PDF khul nahi paya. Internet check karke page refresh karo, ya wapas jaakar phir try karo.";
+  });
+})();
+</script>
+</body>
+</html>
