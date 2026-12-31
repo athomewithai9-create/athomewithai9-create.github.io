@@ -102,6 +102,24 @@ window.SITE = {
       showFrom: ""
     },
     {
+      id: "muse",
+      logo: "assets/logos/muse.svg",
+      keyword: "MUSE",
+      title: "Meta Muse Ke 5 Asli Kaam — 5 Prompts (Copy-Paste)",
+      desc: "**5 ready prompts**: Instagram analyse, 30 second ki reel, email draft, jobs research aur expense tracker — copy karo, Muse ko kaam par lagao.",
+      file: "files/REPOFINDSS_5_ChatGPT_Prompts.pdf.b64",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.1 MB · 1 page",
+      link: "",
+      linkLabel: "",
+      emoji: "✨",
+      pages: "1 page",
+      device: "Phone / Laptop",
+      badge: "NEW",
+      color: "#B07A4E",
+      showFrom: ""
+    },
+    {
       id: "animate",
       keyword: "ANIMATE",
       logo: "assets/logos/claude.svg",
@@ -207,24 +225,6 @@ window.SITE = {
       device: "Laptop",
       badge: "",
       color: "#8B5E3C",
-      showFrom: ""
-    },
-    {
-      id: "muse",
-      logo: "assets/logos/muse.svg",
-      keyword: "MUSE",
-      title: "5 Useful ChatGPT Prompts (Copy-Paste)",
-      desc: "Instagram, video, email, research aur **apna khud ka tool** — 5 ready prompts, bas brackets me apna detail bharo.",
-      file: "files/REPOFINDSS_5_ChatGPT_Prompts.pdf.b64",
-      fileLabel: "Download PDF",
-      fileSize: "PDF · 0.1 MB · 1 page",
-      link: "",
-      linkLabel: "",
-      emoji: "✨",
-      pages: "1 page",
-      device: "Phone / Laptop",
-      badge: "",
-      color: "#B07A4E",
       showFrom: ""
     },
     {
