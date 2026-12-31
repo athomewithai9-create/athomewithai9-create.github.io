@@ -27,6 +27,73 @@
     return String(s || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   }
 
+  /* Binaries are stored as base64 text (*.b64) so the whole site can be
+     updated as UTF-8 files. They are decoded back to the exact original
+     bytes in the browser; visible UI and behaviour stay the same. */
+  var MIME = {
+    pdf: "application/pdf", zip: "application/zip",
+    jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png",
+    gif: "image/gif", webp: "image/webp"
+  };
+  var b64Cache = {};
+  function isB64(url) {
+    try { return /\.b64$/i.test(new URL(url, location.href).pathname); }
+    catch (e) { return /\.b64(?:[?#]|$)/i.test(String(url || "")); }
+  }
+  function originalName(url) {
+    var path = "";
+    try { path = decodeURIComponent(new URL(url, location.href).pathname); }
+    catch (e) { path = String(url || "").split(/[?#]/)[0]; }
+    return path.split("/").pop().replace(/\.b64$/i, "");
+  }
+  function mimeFor(url) {
+    var ext = (originalName(url).split(".").pop() || "").toLowerCase();
+    return MIME[ext] || "application/octet-stream";
+  }
+  function fetchB64Blob(url) {
+    var key = new URL(url, location.href).href;
+    if (!b64Cache[key]) {
+      b64Cache[key] = fetch(key).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      }).then(function (text) {
+        var clean = text.replace(/\s+/g, "");
+        var binary = atob(clean);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        var type = mimeFor(key);
+        if (bytes[0] === 0xff && bytes[1] === 0xd8) type = "image/jpeg";
+        else if (bytes[0] === 0x89 && bytes[1] === 0x50) type = "image/png";
+        else if (bytes[0] === 0x25 && bytes[1] === 0x50) type = "application/pdf";
+        else if (bytes[0] === 0x50 && bytes[1] === 0x4b) type = "application/zip";
+        return new Blob([bytes], { type: type });
+      });
+    }
+    return b64Cache[key];
+  }
+  function downloadB64(url) {
+    return fetchB64Blob(url).then(function (blob) {
+      var objectUrl = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = originalName(url);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 60000);
+      return true;
+    });
+  }
+  function hydrateB64Images(root) {
+    var scope = root || document;
+    [].slice.call(scope.querySelectorAll('img[src$=".b64"]')).forEach(function (img) {
+      var src = img.getAttribute("src");
+      fetchB64Blob(src).then(function (blob) {
+        img.src = URL.createObjectURL(blob);
+      }).catch(function () {});
+    });
+  }
+
   var ICONS = {
     instagram: '<path fill="currentColor" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 4a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>',
     youtube: '<path fill="currentColor" d="M23 12s0-3.9-.5-5.8a3 3 0 0 0-2.1-2.1C18.5 3.5 12 3.5 12 3.5s-6.5 0-8.4.5A3 3 0 0 0 1.5 6.2C1 8.1 1 12 1 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 8.4.5 8.4.5s6.5 0 8.4-.5a3 3 0 0 0 2.1-2.1C23 15.9 23 12 23 12zM9.5 15.6V8.4L15.8 12z"/>',
@@ -103,7 +170,7 @@
       buttons.push('<a class="btn primary" data-file href="' + esc(c.file) + '" target="_blank" rel="noopener"><span>' + esc(c.fileLabel || "Open guide") + "</span>" + arrow() + "</a>");
     }
     if (c.link) {
-      var local = /^(files\/|\.\/|\/)/.test(c.link) || /\.zip$/i.test(c.link);
+      var local = /^(files\/|\.\/|\/)/.test(c.link) || /\.zip(?:\.b64)?$/i.test(c.link);
       buttons.push('<a class="btn ' + (c.file ? "ghost" : "primary") + '" data-file href="' + esc(c.link) + '"' + (local ? " download" : ' target="_blank" rel="noopener"') + "><span>" + esc(c.linkLabel || "Visit link") + "</span>" + arrow() + "</a>");
     }
     if (!buttons.length) {
@@ -117,7 +184,7 @@
       (c.color ? ' style="--tile:' + esc(c.color) + '"' : "") + ">" +
       '<button class="copy" type="button" aria-label="Copy link">' + linkIcon() + "<span>" + esc(B.copiedLabel || "Copied!") + "</span></button>" +
       '<span class="badge"' + (c.badge ? "" : " hidden") + "><i></i>" + esc(c.badge || "") + "</span>" +
-      '<div class="head"><span class="tile" aria-hidden="true"><img src="' + esc(c.logo || "assets/avatar.jpg") + '" width="56" height="56" alt=""></span>' +
+      '<div class="head"><span class="tile" aria-hidden="true"><img src="' + esc(c.logo || "assets/avatar.jpg.b64") + '" width="56" height="56" alt=""></span>' +
       '<div><span class="chip">Keyword</span><h2 class="keyword">' + esc(c.keyword) + "</h2></div></div>" +
       "<h3>" + esc(c.title) + "</h3>" +
       '<p class="desc">' + marked(c.desc) + "</p>" +
@@ -133,6 +200,7 @@
       return !c.showFrom || Date.parse(c.showFrom) <= now;
     });
     grid.innerHTML = live.map(cardHTML).join("");
+    hydrateB64Images(grid);
     live.forEach(function (c) {
       var node = $("card-" + c.id);
       c.node = node;
@@ -290,6 +358,13 @@
   }
 
   function openFile() {
+    if (isB64(currentFile)) {
+      downloadB64(currentFile).catch(function () {
+        var note = $("gate-note");
+        if (note) note.hidden = false;
+      });
+      return true;
+    }
     var w = pop(currentFile);
     if (!w) {
       var note = $("gate-note");
@@ -302,6 +377,10 @@
   function setupGate() {
     var g = $("gate");
     $("gate-x").addEventListener("click", closeGate);
+    var gateLink = $("gate-link");
+    if (gateLink) gateLink.addEventListener("click", function (e) {
+      if (isB64(currentFile)) { e.preventDefault(); openFile(); }
+    });
     g.addEventListener("click", function (e) { if (e.target === g) closeGate(); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !g.hidden) closeGate();
@@ -314,7 +393,8 @@
         location.href = follow;                  // PDF opens when the user comes back
         return;
       }
-      location.href = currentFile;                // PDF opens automatically in this tab
+      if (isB64(currentFile)) openFile();         // PDF/ZIP downloads automatically
+      else location.href = currentFile;           // PDF opens automatically in this tab
     });
   }
 
@@ -331,12 +411,13 @@
       var pending = sessionStorage.getItem("rf_open_file");
       if (pending) {
         sessionStorage.removeItem("rf_open_file");
-        location.href = pending;
-        return;
+        if (isB64(pending)) downloadB64(pending).catch(function () {});
+        else { location.href = pending; return; }
       }
     } catch (e) {}
 
     applyBrand();
+    hydrateB64Images(document);
     setDate();
     setupGate();
     renderCards();
