@@ -66,6 +66,24 @@ window.SITE = {
      ------------------------------------------------------------ */
   cards: [
     {
+      id: "youtube",
+      keyword: "YOUTUBE",
+      logo: "assets/logos/claude.svg",
+      title: "YouTube Channel 11 Skills Se Chalao (YouTube Agent Skill)",
+      desc: "**11 free Claude skills**: 21 hook formulas se script, title+thumbnail, editing, comments, weekly plan aur virality — MIT licence.",
+      file: "files/004.pdf.b64",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.4 MB · 3 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "▶️",
+      pages: "3 pages",
+      device: "Laptop",
+      badge: "NEW",
+      color: "#FF0000",
+      showFrom: ""
+    },
+    {
       id: "game",
       keyword: "GAME",
       logo: "assets/logos/game.png.b64",
