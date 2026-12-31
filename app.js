@@ -339,10 +339,57 @@
     if (w) { try { w.opener = null; } catch (e) {} }
     return w;
   }
+  function gateKey(url) { return "rf_gate_passed:" + url; }
+  function gatePassed(url) {
+    try { return sessionStorage.getItem(gateKey(url)) === "1"; } catch (e) { return false; }
+  }
+  function markGatePassed(url) {
+    try { sessionStorage.setItem(gateKey(url), "1"); } catch (e) {}
+  }
+  function isZip(url) { return /\.zip(?:\.b64)?$/i.test(String(url || "")); }
+  function showGateNote(blobUrl) {
+    var note = $("gate-note"), link = $("gate-link");
+    if (link && blobUrl) link.href = blobUrl;
+    if (note) note.hidden = false;
+  }
+
+  /* Open the decoded PDF itself (not just a download): in the pre-opened
+     window when given one, otherwise in this tab, so when the user comes
+     back from Instagram the PDF is open and waiting. ZIPs download. */
+  function openB64(url, win) {
+    return fetchB64Blob(url).then(function (blob) {
+      var objectUrl = URL.createObjectURL(blob);
+      showGateNote(objectUrl);
+      if (isZip(url)) {
+        if (win && !win.closed) win.close();
+        var a = document.createElement("a");
+        a.href = objectUrl;
+        a.download = originalName(url);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return objectUrl;
+      }
+      if (win && !win.closed) win.location.href = objectUrl;
+      else location.href = objectUrl;
+      return objectUrl;
+    }).catch(function () {
+      if (win && !win.closed) win.close();
+      showGateNote(null);
+      throw new Error("open failed");
+    });
+  }
 
   function openGate(url, trigger) {
     currentFile = url;
     lastFocus = trigger || null;
+    if (gatePassed(url)) {                       // already clicked follow once:
+      var win = isZip(url) ? null : pop("about:blank");  // pre-open synchronously
+      if (isB64(url)) openB64(url, win).catch(function () {});
+      else if (win) win.location.href = url;
+      else location.href = url;
+      return;
+    }
     var link = $("gate-link"), note = $("gate-note"), g = $("gate");
     if (link) link.href = url;
     if (note) note.hidden = true;
@@ -357,29 +404,18 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  function openFile() {
-    if (isB64(currentFile)) {
-      downloadB64(currentFile).catch(function () {
-        var note = $("gate-note");
-        if (note) note.hidden = false;
-      });
-      return true;
-    }
-    var w = pop(currentFile);
-    if (!w) {
-      var note = $("gate-note");
-      if (note) note.hidden = false;
-      return false;
-    }
-    return true;
-  }
-
   function setupGate() {
     var g = $("gate");
     $("gate-x").addEventListener("click", closeGate);
     var gateLink = $("gate-link");
     if (gateLink) gateLink.addEventListener("click", function (e) {
-      if (isB64(currentFile)) { e.preventDefault(); openFile(); }
+      if (/^blob:/.test(gateLink.href)) return;  // decoded PDF: link opens it directly
+      if (isB64(currentFile)) {
+        e.preventDefault();
+        markGatePassed(currentFile);
+        var win = isZip(currentFile) ? null : pop("about:blank");
+        openB64(currentFile, win).catch(function () {});
+      }
     });
     g.addEventListener("click", function (e) { if (e.target === g) closeGate(); });
     document.addEventListener("keydown", function (e) {
@@ -387,14 +423,23 @@
     });
     $("gate-follow").addEventListener("click", function () {
       var follow = B.followUrl || "#";
-      var w = pop(follow);                       // Instagram opens in a new tab
-      if (!w) {                                  // popup blocked: go there in this tab,
+      markGatePassed(currentFile);               // one click is enough, follow or not
+      var w = pop(follow);                       // Instagram opens in a new tab/app
+      if (!w) {                                  // popup blocked: remember the file,
         try { sessionStorage.setItem("rf_open_file", currentFile); } catch (e) {}
-        location.href = follow;                  // PDF opens when the user comes back
+        showGateNote(null);
+        location.href = follow;                  // PDF opens here when user returns
         return;
       }
-      if (isB64(currentFile)) openFile();         // PDF/ZIP downloads automatically
-      else location.href = currentFile;           // PDF opens automatically in this tab
+      showGateNote(null);                        // fallback link stays visible in gate
+      if (isB64(currentFile)) {
+        // PDF opens in THIS tab: returning from Instagram lands on the PDF.
+        openB64(currentFile, null).catch(function () {});
+      } else if (isZip(currentFile)) {
+        pop(currentFile);
+      } else {
+        location.href = currentFile;
+      }
     });
   }
 
@@ -411,7 +456,8 @@
       var pending = sessionStorage.getItem("rf_open_file");
       if (pending) {
         sessionStorage.removeItem("rf_open_file");
-        if (isB64(pending)) downloadB64(pending).catch(function () {});
+        currentFile = pending;
+        if (isB64(pending)) openB64(pending, null).catch(function () {});
         else { location.href = pending; return; }
       }
     } catch (e) {}

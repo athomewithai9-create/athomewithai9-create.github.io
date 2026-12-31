@@ -34,7 +34,7 @@ window.SITE = {
     // Shown before every PDF opens
     gate: {
       title: "Pehle follow kar lo!",
-      text: "Pehle <b>@repofindss</b> ko follow karo — Instagram khulega aur PDF / ZIP apne aap download ho jayegi.",
+      text: "Pehle <b>@repofindss</b> ko follow karo — Instagram khulega aur PDF apne aap khul jayegi.",
       followLabel: "Follow karke PDF kholo"
     }
   },
