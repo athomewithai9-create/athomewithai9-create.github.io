@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" class="no-js" data-theme="cream">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RepoFindss · Free guides</title>
+<meta name="description" content="Free PDF guides, simple Hinglish. Reel dekha? Poori guide yahan hai.">
+<meta name="theme-color" content="#FDFBF7">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="RepoFindss · Free guides">
+<meta property="og:description" content="Free PDF guides, simple Hinglish.">
+<meta property="og:image" content="assets/og.svg">
+<!-- After you deploy, add your real URL here:
+<meta property="og:url" content="https://YOUR-SITE.surge.sh/">
+<link rel="canonical" href="https://YOUR-SITE.surge.sh/">
+-->
+
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="assets/avatar.jpg">
+<script>document.documentElement.className = "js";</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#guides">Skip to guides</a>
+
+<!-- soft, static background — no animation loops = fast on phones -->
+<div class="bg" aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="dots"></i><i class="grain"></i></div>
+
+<header class="hero wrap" id="top">
+  <div class="cover"><img src="assets/banner.svg" width="1200" height="450" alt="RepoFindss banner" fetchpriority="high"><span class="date-tag" id="date-tag">31 Dec 2026</span></div>
+
+  <div class="avatar-wrap">
+    <img src="assets/avatar.jpg" width="132" height="132" alt="@repofindss profile photo" fetchpriority="high">
+  </div>
+
+  <p class="handle" id="handle">@repofindss</p>
+  <h1 id="headline">Free guides, <span>roz naye</span> 🔥</h1>
+  <p class="lead" id="lead">Reel dekha? Poori guide yahan hai. Sab PDF <b>free</b>, simple Hinglish me.</p>
+
+  <ul class="stats" id="stats">
+    <li><b>1</b> free guide</li>
+  </ul>
+
+  <div class="cta">
+    <a class="btn primary" id="hero-follow" href="https://www.instagram.com/repofindss/" target="_blank" rel="noopener">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 4a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
+      <span>Follow @repofindss</span>
+    </a>
+  </div>
+</header>
+
+<main class="wrap">
+  <ol class="steps" id="steps">
+    <li><b>1</b>Reel me keyword dekho</li>
+    <li><b>2</b>Yahan search karo</li>
+    <li><b>3</b>Guide kholo</li>
+  </ol>
+
+  <div class="find">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <label class="sr" for="q">Search guides</label>
+      <input id="q" type="search" placeholder="Jaise REEL" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="clear" id="clear" type="button" aria-label="Clear search" hidden>×</button>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </div>
+
+  <p class="empty" id="empty" hidden>Is keyword ki guide abhi nahi hai. Naya guide jaldi aayega.</p>
+
+  <!-- Cards are generated from content.js -->
+  <section class="grid" id="guides" aria-label="Guides"></section>
+
+  <noscript>
+    <p class="empty">JavaScript band hai — guides dikhane ke liye please JavaScript on karo. Follow ke liye <a href="https://www.instagram.com/repofindss/">yahan</a> jao.</p>
+  </noscript>
+
+  <p class="tip" id="tip">PDF na khule to upar <b>⋮</b> menu se <b>Open in browser</b> dabao.</p>
+</main>
+
+<footer class="foot wrap">
+  <img src="assets/avatar.jpg" width="72" height="72" alt="" loading="lazy">
+  <p>Naye resources roz 🔥</p>
+  <small>Free PDF guides · Simple Hinglish</small>
+</footer>
+
+<!-- Follow-first gate: shown before a PDF opens -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <button class="gate-x" id="gate-x" type="button" aria-label="Close">×</button>
+    <div class="gate-emoji">🤝</div>
+    <h2 id="gate-title">Pehle follow kar lo!</h2>
+    <p id="gate-text">Pehle <b>@repofindss</b> ko follow karo — Instagram khulega aur PDF / ZIP apne aap download ho jayegi.</p>
+    <div class="gate-actions">
+      <button class="btn primary" id="gate-follow" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 4a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
+        <span>Follow karke PDF kholo</span>
+      </button>
+    </div>
+    <small id="gate-note" hidden>PDF na khule to <a id="gate-link" href="#" target="_blank" rel="noopener">yahan dabao</a>.</small>
+  </div>
+</div>
+
+<div class="sticky off" id="sticky">
+  <img src="assets/avatar.jpg" width="40" height="40" alt="">
+  <span class="sticky-t"><b>@repofindss</b><small>Naye resources roz</small></span>
+  <a class="btn primary small" id="sticky-follow" href="https://www.instagram.com/repofindss/" target="_blank" rel="noopener">Follow</a>
+</div>
+
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

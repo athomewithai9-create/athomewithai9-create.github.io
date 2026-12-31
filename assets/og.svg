@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="RepoFindss social preview">
+  <defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3E9DF"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#o)"/>
+  <rect x="48" y="48" width="1104" height="534" rx="32" fill="none" stroke="#D9BFA6" stroke-width="3"/>
+  <text x="80" y="255" font-family="Georgia,serif" font-size="104" font-weight="bold" fill="#1A1410">RepoFindss</text>
+  <text x="84" y="330" font-family="Arial,sans-serif" font-size="40" fill="#8B5E3C">Free guides, roz naye 🔥</text>
+  <text x="84" y="390" font-family="Arial,sans-serif" font-size="28" fill="#8A7A6E">@repofindss · Free PDF guides in simple Hinglish</text>
+  <rect x="84" y="430" width="290" height="8" rx="4" fill="#B07A4E"/>
+  <text x="84" y="500" font-family="Arial,sans-serif" font-size="22" letter-spacing="3" fill="#B07A4E">KEYWORD: REEL</text>
+</svg>

@@ -1,0 +1,267 @@
+/* ============================================================
+   REPOFINDBS — EDIT THIS FILE ONLY
+   All text, the follow link and every guide card live here.
+   After editing, refresh the page. No build step needed.
+   ============================================================ */
+
+window.SITE = {
+  // "dark" (brand purple) | "warm" | "light" | "bold"
+  theme: "cream",
+
+  brand: {
+    handle: "@repofindss",
+    name: "RepoFindss",
+    verified: false,          // kept false as you asked
+    followUrl: "https://www.instagram.com/repofindss/",
+    followLabel: "Follow @repofindss",
+    platform: "instagram",    // instagram | youtube | telegram | x | globe | mail
+
+    // Hero headline. The **part** between stars gets the moving shine.
+    line1: "Free guides,",
+    line2: "**roz naye** 🔥",
+
+    // English + Hinglish copy
+    lead: 'Reel dekha? Poori guide yahan hai. Sab PDF <b>free</b>, simple Hinglish me.',
+    steps: ["Reel me keyword dekho", "Yahan search karo", "Guide kholo"],
+    searchPlaceholder: "Jaise REEL",
+    emptyText: 'Is keyword ki guide abhi nahi hai. Naya guide jaldi aayega.',
+    resultWord: "guide",
+    tip: 'PDF na khule to upar <b>⋮</b> menu se <b>Open in browser</b> dabao.',
+    footLine: "Naye resources roz 🔥",
+    copyLabel: "Copy link",
+    copiedLabel: "Copied!",
+
+    // Shown before every PDF opens
+    gate: {
+      title: "Pehle follow kar lo!",
+      text: "Pehle <b>@repofindss</b> ko follow karo — Instagram khulega aur PDF / ZIP apne aap download ho jayegi.",
+      followLabel: "Follow karke PDF kholo"
+    }
+  },
+
+  // Small pills under the hero. Guide count is filled in automatically.
+  extras: [
+    { value: "🎬", label: "Free PDF guides" },
+    { value: "📱", label: "Phone friendly" }
+  ],
+
+  /* ------------------------------------------------------------
+     GUIDE CARDS
+     Copy a block below to add a new guide. Fields:
+
+     id        : one short lowercase word. Used for #deep links.
+     keyword   : BIG word shown on the card (also used by search)
+     title     : guide title
+     desc      : 1-2 lines. Use **text** to highlight a phrase.
+     file      : path to PDF inside the "files" folder (or leave "")
+     fileSize  : shown under the buttons
+     link      : external URL (optional). Shows a second button.
+     linkLabel : label for that second button
+     emoji     : small icon on the app tile
+     pages     : e.g. "7 pages"
+     device    : e.g. "Laptop / Phone"
+     badge     : "NEW" to show a badge, or ""
+     color     : tile background color (hex). Leave "" for default.
+     showFrom  : ISO date — card appears only after this time. Optional.
+     ------------------------------------------------------------ */
+  cards: [
+    {
+      id: "game",
+      keyword: "GAME",
+      logo: "assets/logos/game.png",
+      title: "Ek line likho, pura game banao (Agent Sprite Forge)",
+      desc: "Free skill pack: character, **saare animations**, map aur browser me khelne wala 2D game — Claude Code / Codex se.",
+      file: "files/003.pdf",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.4 MB · 3 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "🎮",
+      pages: "3 pages",
+      device: "Laptop",
+      badge: "NEW",
+      color: "#7C3AED",
+      showFrom: ""
+    },
+    {
+      id: "animate",
+      keyword: "ANIMATE",
+      logo: "assets/logos/claude.svg",
+      title: "Animated Video Claude se FREE (56 Styles)",
+      desc: "**56 animation styles** — 2D cartoon, 3D, anime, clay, motion graphics. Topic do, Claude script + visuals + captions khud banata hai.",
+      file: "files/002.pdf",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.1 MB · 3 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "🎬",
+      pages: "3 pages",
+      device: "Laptop",
+      badge: "",
+      color: "#D97757",
+      showFrom: ""
+    },
+    {
+      id: "uiux",
+      keyword: "UIUX",
+      logo: "assets/logos/uiux.png",
+      title: "UI UX Pro Max Setup Guide",
+      desc: "Free Claude Code **design skill**: 80 UI styles, 194 color palettes aur 74 font pairings — 2 commands me pro design system.",
+      file: "files/ui-ux-pro-max-setup-guide.pdf",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.1 MB · 3 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "🎨",
+      pages: "3 pages",
+      device: "Laptop",
+      badge: "",
+      color: "#8B5CF6",
+      showFrom: ""
+    },
+    {
+      id: "antigravity",
+      keyword: "ANTIGRAVITY",
+      logo: "assets/logos/antigravity.svg",
+      title: "AI Reel Editing Starter Kit (Antigravity)",
+      desc: "**Google Antigravity + HyperFrames** se raw videos edit karo — cut, caption, zoom aur transition sab AI. Free plan me step-by-step setup.",
+      file: "files/AI-Reel-Editing-Starter-Kit.pdf",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.4 MB · 7 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "🚀",
+      pages: "7 pages",
+      device: "Laptop",
+      badge: "",
+      color: "#4285F4",
+      showFrom: ""
+    },
+    {
+      id: "film",
+      logo: "assets/logos/muse.svg",
+      keyword: "MUSE AI",
+      title: "AI Film Production Master Prompt",
+      desc: "Hollywood-level **cinematic direction framework**: storyboard, camera work, character consistency, audio aur 9:16 Reels output — ek master prompt.",
+      file: "files/REPOFINDSS_AI_Film_Production_Master_Prompt.pdf",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.1 MB · 3 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "🎬",
+      pages: "3 pages",
+      device: "Laptop",
+      badge: "",
+      color: "#8B5E3C",
+      showFrom: ""
+    },
+    {
+      id: "insta",
+      logo: "assets/logos/instagram.svg",
+      keyword: "INSTA",
+      title: "Instagram Agent Skill — 13 Claude Skills",
+      desc: "**13 free Claude skills** (MIT license) + setup guide, install commands aur copy-paste prompts for Instagram.",
+      file: "files/REPOFINDSS_Instagram_Agent_Skill_Guide.pdf",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.1 MB · 3 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "📸",
+      pages: "3 pages",
+      device: "Laptop",
+      badge: "",
+      color: "#D62976",
+      showFrom: ""
+    },
+    {
+      id: "otto",
+      logo: "assets/logos/otto.svg",
+      keyword: "OTTO",
+      title: "Claude + Instagram Mega Prompt (Otto)",
+      desc: "**Otto connector** setup + copy-paste mega prompt: account audit, competitor research aur brand profile — sab Claude me.",
+      file: "files/REPOFINDSS_Claude_Instagram_Mega_Prompt.pdf",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.1 MB · 2 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "🧠",
+      pages: "2 pages",
+      device: "Laptop",
+      badge: "",
+      color: "#8B5E3C",
+      showFrom: ""
+    },
+    {
+      id: "muse",
+      logo: "assets/logos/muse.svg",
+      keyword: "MUSE",
+      title: "5 Useful ChatGPT Prompts (Copy-Paste)",
+      desc: "Instagram, video, email, research aur **apna khud ka tool** — 5 ready prompts, bas brackets me apna detail bharo.",
+      file: "files/REPOFINDSS_5_ChatGPT_Prompts.pdf",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.1 MB · 1 page",
+      link: "",
+      linkLabel: "",
+      emoji: "✨",
+      pages: "1 page",
+      device: "Phone / Laptop",
+      badge: "",
+      color: "#B07A4E",
+      showFrom: ""
+    },
+    {
+      id: "chatgpt",
+      logo: "assets/logos/openai.svg",
+      keyword: "CHATGPT",
+      title: "ChatGPT + Instagram Setup Guide (Otto)",
+      desc: "**Otto** ko ChatGPT se custom MCP server se connect karo, Instagram safely authorize karo + **copy-paste prompts** for account review aur Reels analysis.",
+      file: "files/REPOFINDSS_ChatGPT_Instagram_Setup_Guide.pdf",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.2 MB · 5 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "💬",
+      pages: "5 pages",
+      device: "Laptop",
+      badge: "",
+      color: "#C13584",
+      showFrom: ""
+    },
+    {
+      id: "nararouter",
+      logo: "assets/logos/nararouter.svg",
+      keyword: "NARAROUTER",
+      title: "NaraRouter: Claude Code FREE me roz 70 lakh tokens",
+      desc: "**7M tokens/roz**, 15 requests/min, ₹0 free plan. Google se signup karo, API key banao, Claude Code me base URL set karo.",
+      file: "files/repofindss_nararouter_guide.pdf",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.1 MB · 5 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "🆓",
+      pages: "5 pages",
+      device: "Laptop",
+      badge: "",
+      color: "#1FA7A0",
+      showFrom: ""
+    },
+    {
+      id: "reel",
+      logo: "assets/logos/claude.svg",
+      keyword: "REEL",
+      title: "ZIP do, reel lo: ek line, poori reel",
+      desc: "Ready reel folder **extract** karo, Claude Code me kholo, do line likho — script, AI voice, har scene animate aur captions.",
+      file: "files/repofindss_guide.pdf",
+      fileLabel: "Download PDF",
+      fileSize: "PDF 0.6 MB (7 pages) · ZIP 0.8 MB",
+      link: "files/repofindss-reel-kit.zip",
+      linkLabel: "Download ZIP",
+      emoji: "🎬",
+      pages: "7 pages",
+      device: "Laptop",
+      badge: "",
+      color: "#B07A4E",
+      showFrom: ""
+    }
+  ]
+};

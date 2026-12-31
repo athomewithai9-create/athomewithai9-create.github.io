@@ -1,0 +1,357 @@
+/* ============================================================
+   REPO FINDS — rendering + interactions
+   You should not need to edit this file. Edit content.js.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var SITE = window.SITE || {};
+  var B = SITE.brand || {};
+  var CARDS = Array.isArray(SITE.cards) ? SITE.cards : [];
+  var reduced = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var live = [], grid, search, clearBtn, emptyEl, countEl, sticky;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function marked(s) {
+    return esc(s).replace(/\*\*([^*]+)\*\*/g, "<mark>$1</mark>");
+  }
+  function plain(s) {
+    return String(s == null ? "" : s).replace(/\*\*/g, "").replace(/<[^>]*>/g, "");
+  }
+  function keyOf(s) {
+    return String(s || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  }
+
+  var ICONS = {
+    instagram: '<path fill="currentColor" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 4a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>',
+    youtube: '<path fill="currentColor" d="M23 12s0-3.9-.5-5.8a3 3 0 0 0-2.1-2.1C18.5 3.5 12 3.5 12 3.5s-6.5 0-8.4.5A3 3 0 0 0 1.5 6.2C1 8.1 1 12 1 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 8.4.5 8.4.5s6.5 0 8.4-.5a3 3 0 0 0 2.1-2.1C23 15.9 23 12 23 12zM9.5 15.6V8.4L15.8 12z"/>',
+    telegram: '<path fill="currentColor" d="M21.9 4.3 18.7 20c-.2 1-.8 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.4-5.5 10-9c.4-.4-.1-.6-.6-.3L7.1 13.3 1.8 11.7c-1-.3-1-1 .2-1.5l18.7-7.2c.9-.3 1.6.2 1.2 1.3z"/>',
+    x: '<path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.9-6.4L6.2 22H3l7.3-8.4L2 2h6.3l4.4 5.9L18.9 2zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20z"/>',
+    globe: '<path fill="none" stroke="currentColor" stroke-width="2" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20"/>',
+    mail: '<path fill="none" stroke="currentColor" stroke-width="2" d="M3 5h18v14H3zM3 6l9 7 9-7"/>'
+  };
+
+  function applyBrand() {
+    document.documentElement.setAttribute("data-theme", SITE.theme || "warm");
+
+    if (B.name) {
+      document.title = B.name + " · Free guides";
+      var d = document.querySelector('meta[name="description"]');
+      if (d) d.content = "Free PDF guides, simple Hinglish. " + plain(B.lead);
+      var ot = document.querySelector('meta[property="og:title"]');
+      if (ot) ot.content = B.name + " · Free guides";
+      var od = document.querySelector('meta[property="og:description"]');
+      if (od) od.content = "Free PDF guides, simple Hinglish.";
+    }
+    if (B.handle) {
+      var h = $("handle");
+      h.textContent = B.handle;
+      if (B.verified) {
+        h.insertAdjacentHTML("beforeend", '<svg class="tick" viewBox="0 0 24 24" aria-label="verified"><path d="M12 1.5l2.6 1.9 3.2-.2 1 3.1 2.7 1.8-1 3.1 1 3.1-2.7 1.8-1 3.1-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3.1-2.7-1.8 1-3.1-1-3.1 2.7-1.8 1-3.1 3.2.2z"/><path class="ck" d="M7.6 12.3l3 3 5.8-6"/></svg>');
+      }
+    }
+    var line1 = String(B.line1 || "");
+    var line2 = marked(B.line2 || "");
+    $("headline").innerHTML = esc(line1) + (line2 ? " " + line2 : "");
+    if (B.lead) $("lead").innerHTML = B.lead;
+    if (B.tip) $("tip").innerHTML = B.tip;
+    if (B.footLine) document.querySelector(".foot p").textContent = B.footLine;
+    if (B.searchPlaceholder) $("q").placeholder = B.searchPlaceholder;
+    if (B.emptyText) emptyEl.textContent = B.emptyText;
+
+    if (Array.isArray(B.steps) && B.steps.length) {
+      $("steps").innerHTML = B.steps.map(function (s, i) {
+        return "<li><b>" + (i + 1) + "</b>" + esc(s) + "</li>";
+      }).join("");
+    }
+
+    var ico = ICONS[B.platform] || ICONS.globe;
+    [["hero-follow", B.followLabel], ["sticky-follow", "Follow"]].forEach(function (pair) {
+      var a = $(pair[0]);
+      if (!a) return;
+      if (B.followUrl) a.href = B.followUrl;
+      if (pair[0] === "hero-follow") {
+        a.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ico + "</svg><span>" + esc(pair[1] || "Follow") + "</span>";
+      }
+    });
+    var st = document.querySelector(".sticky-t b");
+    if (st && B.handle) st.textContent = B.handle;
+    var sts = document.querySelector(".sticky-t small");
+    if (sts && B.footLine) sts.textContent = plain(B.footLine);
+
+    var G = B.gate || {};
+    if (G.title) $("gate-title").textContent = G.title;
+    if (G.text) $("gate-text").innerHTML = G.text;
+    if (G.followLabel) $("gate-follow").querySelector("span").textContent = G.followLabel;
+  }
+
+  function arrow() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+  }
+  function linkIcon() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>';
+  }
+
+  function cardHTML(c) {
+    var buttons = [];
+    if (c.file) {
+      buttons.push('<a class="btn primary" data-file href="' + esc(c.file) + '" target="_blank" rel="noopener"><span>' + esc(c.fileLabel || "Open guide") + "</span>" + arrow() + "</a>");
+    }
+    if (c.link) {
+      var local = /^(files\/|\.\/|\/)/.test(c.link) || /\.zip$/i.test(c.link);
+      buttons.push('<a class="btn ' + (c.file ? "ghost" : "primary") + '" data-file href="' + esc(c.link) + '"' + (local ? " download" : ' target="_blank" rel="noopener"') + "><span>" + esc(c.linkLabel || "Visit link") + "</span>" + arrow() + "</a>");
+    }
+    if (!buttons.length) {
+      buttons.push('<span class="size">Link add karo — content.js me file ya link bharo.</span>');
+    }
+    var meta = [];
+    if (c.pages) meta.push("<span>" + esc(c.pages) + "</span>");
+    if (c.device) meta.push("<span>" + esc(c.device) + "</span>");
+
+    return '<article class="card reveal" id="card-' + esc(c.id) + '" data-id="' + esc(c.id) + '"' +
+      (c.color ? ' style="--tile:' + esc(c.color) + '"' : "") + ">" +
+      '<button class="copy" type="button" aria-label="Copy link">' + linkIcon() + "<span>" + esc(B.copiedLabel || "Copied!") + "</span></button>" +
+      '<span class="badge"' + (c.badge ? "" : " hidden") + "><i></i>" + esc(c.badge || "") + "</span>" +
+      '<div class="head"><span class="tile" aria-hidden="true"><img src="' + esc(c.logo || "assets/avatar.jpg") + '" width="56" height="56" alt=""></span>' +
+      '<div><span class="chip">Keyword</span><h2 class="keyword">' + esc(c.keyword) + "</h2></div></div>" +
+      "<h3>" + esc(c.title) + "</h3>" +
+      '<p class="desc">' + marked(c.desc) + "</p>" +
+      (meta.length ? '<div class="meta">' + meta.join("") + "</div>" : "") +
+      '<div class="actions">' + buttons.join("") + "</div>" +
+      (c.fileSize ? '<p class="size">' + esc(c.fileSize) + "</p>" : "") +
+      "</article>";
+  }
+
+  function renderCards() {
+    var now = Date.now();
+    live = CARDS.filter(function (c) {
+      return !c.showFrom || Date.parse(c.showFrom) <= now;
+    });
+    grid.innerHTML = live.map(cardHTML).join("");
+    live.forEach(function (c) {
+      var node = $("card-" + c.id);
+      c.node = node;
+      c.term = (c.keyword + " " + c.title + " " + plain(c.desc)).toLowerCase();
+      if (!node) return;
+      var btn = node.querySelector(".copy");
+      btn.addEventListener("click", function () { copyLink(c, btn); });
+      [].slice.call(node.querySelectorAll("[data-file]")).forEach(function (f) {
+        f.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          openGate(f.href, f);
+        });
+      });
+    });
+  }
+
+  function renderStats() {
+    var count = live.filter(function (c) { return !!c.file; }).length;
+    var items = ['<li><b>' + count + "</b> " + esc(B.resultWord ? B.resultWord + "s" : "guides") + "</li>"];
+    (SITE.extras || []).forEach(function (x) {
+      items.push("<li><b>" + esc(x.value) + "</b> " + esc(x.label) + "</li>");
+    });
+    $("stats").innerHTML = items.join("");
+  }
+
+  function copyLink(c, btn) {
+    var base = location.href.split("#")[0];
+    var url = base + "#" + c.id;
+    function ok() {
+      btn.classList.add("ok");
+      setTimeout(function () { btn.classList.remove("ok"); }, 1600);
+    }
+    function fallback() {
+      if (navigator.share) { navigator.share({ url: url }).catch(function () {}); return; }
+      window.prompt(B.copyLabel || "Copy link:", url);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(ok, fallback);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = url; ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? ok() : fallback(); } catch (e) { fallback(); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function filter(q) {
+    var v = q.trim().toLowerCase();
+    var shown = 0;
+    live.forEach(function (c) {
+      var match = !v || c.term.indexOf(v) > -1;
+      c.node.hidden = !match;
+      if (match) shown++;
+    });
+    var word = B.resultWord || "guide";
+    countEl.textContent = v ? shown + " " + word + (shown === 1 ? "" : "s") + " · '" + q.trim() + "'" : "";
+    emptyEl.hidden = shown > 0;
+    clearBtn.hidden = !v;
+  }
+
+  function deepLink() {
+    var h = "";
+    try { h = decodeURIComponent((location.hash || "").slice(1)); }
+    catch (e) { h = (location.hash || "").slice(1); }
+    if (!h) {
+      var m = /[?&]card=([^&#]+)/i.exec(location.search);
+      if (m) { try { h = decodeURIComponent(m[1]); } catch (e) { h = m[1]; } }
+    }
+    var id = keyOf(h);
+    if (!id) return;
+    var target = live.filter(function (c) { return c.id === id; })[0];
+    if (!target || !target.node) return;
+
+    if (search.value) { search.value = ""; filter(""); }
+    live.forEach(function (c) { if (c.node) c.node.classList.add("in"); });
+
+    setTimeout(function () {
+      target.node.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+      target.node.classList.remove("flash");
+      void target.node.offsetWidth;
+      target.node.classList.add("flash");
+      setTimeout(function () { target.node.classList.remove("flash"); }, 2400);
+    }, reduced ? 0 : 90);
+  }
+
+  function setupReveal() {
+    var els = [].slice.call(document.querySelectorAll(".steps li, .card, .tip, .foot"));
+    if (reduced || !("IntersectionObserver" in window) || location.hash) {
+      els.forEach(function (e) { e.classList.add("in"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      var k = 0;
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.style.transitionDelay = (k++ * 70) + "ms";
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+          setTimeout(function () { e.target.style.transitionDelay = ""; }, 800 + k * 70);
+        }
+      });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: .08 });
+    els.forEach(function (e) { io.observe(e); });
+  }
+
+  function setupSticky() {
+    sticky = $("sticky");
+    var heroFollow = $("hero-follow");
+    if (!sticky || !heroFollow || !("IntersectionObserver" in window)) {
+      if (sticky) sticky.classList.remove("off");
+      return;
+    }
+    new IntersectionObserver(function (e) {
+      sticky.classList.toggle("off", e[0].isIntersecting || e[0].boundingClientRect.top > 0);
+    }).observe(heroFollow);
+  }
+
+  function setupKeys() {
+    document.addEventListener("keydown", function (e) {
+      var tag = (e.target.tagName || "").toLowerCase();
+      var typing = tag === "input" || tag === "textarea" || e.target.isContentEditable;
+      if (e.key === "/" && !typing) { e.preventDefault(); search.focus(); }
+      if (e.key === "Escape" && document.activeElement === search) {
+        search.value = ""; filter(""); search.blur();
+      }
+    });
+    clearBtn.addEventListener("click", function () { search.value = ""; filter(""); search.focus(); });
+  }
+
+  var currentFile = "", lastFocus = null;
+
+  function pop(url) {
+    var w = window.open(url, "_blank");
+    if (w) { try { w.opener = null; } catch (e) {} }
+    return w;
+  }
+
+  function openGate(url, trigger) {
+    currentFile = url;
+    lastFocus = trigger || null;
+    var link = $("gate-link"), note = $("gate-note"), g = $("gate");
+    if (link) link.href = url;
+    if (note) note.hidden = true;
+    g.hidden = false;
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { $("gate-follow").focus(); }, 40);
+  }
+
+  function closeGate() {
+    $("gate").hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function openFile() {
+    var w = pop(currentFile);
+    if (!w) {
+      var note = $("gate-note");
+      if (note) note.hidden = false;
+      return false;
+    }
+    return true;
+  }
+
+  function setupGate() {
+    var g = $("gate");
+    $("gate-x").addEventListener("click", closeGate);
+    g.addEventListener("click", function (e) { if (e.target === g) closeGate(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !g.hidden) closeGate();
+    });
+    $("gate-follow").addEventListener("click", function () {
+      var follow = B.followUrl || "#";
+      var w = pop(follow);                       // Instagram opens in a new tab
+      if (!w) {                                  // popup blocked: go there in this tab,
+        try { sessionStorage.setItem("rf_open_file", currentFile); } catch (e) {}
+        location.href = follow;                  // PDF opens when the user comes back
+        return;
+      }
+      location.href = currentFile;                // PDF opens automatically in this tab
+    });
+  }
+
+  function setDate() {
+    var dt = $("date-tag");
+    if (dt) dt.textContent = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  }
+  function init() {
+    grid = $("guides"); search = $("q"); clearBtn = $("clear");
+    emptyEl = $("empty"); countEl = $("count");
+
+    // fallback: if the Instagram popup was blocked, open the PDF on return
+    try {
+      var pending = sessionStorage.getItem("rf_open_file");
+      if (pending) {
+        sessionStorage.removeItem("rf_open_file");
+        location.href = pending;
+        return;
+      }
+    } catch (e) {}
+
+    applyBrand();
+    setDate();
+    setupGate();
+    renderCards();
+    renderStats();
+    setupReveal();
+    setupSticky();
+    setupKeys();
+
+    search.addEventListener("input", function () { filter(search.value); });
+    window.addEventListener("hashchange", deepLink);
+    window.addEventListener("popstate", deepLink);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) deepLink(); });
+    deepLink();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
