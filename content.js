@@ -66,6 +66,24 @@ window.SITE = {
      ------------------------------------------------------------ */
   cards: [
     {
+      id: "gemini",
+      keyword: "GEMINI",
+      logo: "assets/logos/gemini.svg",
+      title: "Gemini Se Poora YouTube Channel Chalao (Comment YOUTUBE)",
+      desc: "**Cloud Console setup + master prompt**: Gemini videos/views padhe, trending Shorts, titles-hooks, hafte ka schedule aur purane titles viral — comment mein YOUTUBE likho.",
+      file: "files/007.pdf.b64",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.09 MB · 3 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "✨",
+      pages: "3 pages",
+      device: "Laptop",
+      badge: "NEW",
+      color: "#9B72CB",
+      showFrom: ""
+    },
+    {
       id: "auto",
       keyword: "AUTO",
       logo: "assets/logos/instagram.svg",
