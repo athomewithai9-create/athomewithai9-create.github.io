@@ -66,6 +66,24 @@ window.SITE = {
      ------------------------------------------------------------ */
   cards: [
     {
+      id: "tube",
+      keyword: "TUBE",
+      logo: "assets/logos/claude.svg",
+      title: "Claude Ko YouTube Se Jodo — 12 Skills (Comment TUBE)",
+      desc: "**Drop-off Doctor** samet 12 free Claude skills: script, title+thumbnail, Shorts, comments aur SEO — exact GitHub link comment TUBE par DM mein milega.",
+      file: "files/009.pdf.b64",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.06 MB · 3 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "▶️",
+      pages: "3 pages",
+      device: "Laptop",
+      badge: "NEW",
+      color: "#FF0000",
+      showFrom: ""
+    },
+    {
       id: "studio",
       keyword: "STUDIO",
       logo: "assets/logos/claude.svg",
