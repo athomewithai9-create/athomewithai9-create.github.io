@@ -66,6 +66,24 @@ window.SITE = {
      ------------------------------------------------------------ */
   cards: [
     {
+      id: "skill",
+      keyword: "SKILL",
+      logo: "assets/logos/claude.svg",
+      title: "Kaagaz Lab Jaisi Cartoon Kahani — Claude Skill (Comment SKILL)",
+      desc: "**Cartoon skill** setup + story, thumbnail aur title prompts — exact skill link comment SKILL par DM mein milega.",
+      file: "files/010.pdf.b64",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.09 MB · 3 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "🎬",
+      pages: "3 pages",
+      device: "Laptop / Phone",
+      badge: "NEW",
+      color: "#D95F26",
+      showFrom: ""
+    },
+    {
       id: "tube",
       keyword: "TUBE",
       logo: "assets/logos/claude.svg",
