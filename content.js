@@ -66,6 +66,24 @@ window.SITE = {
      ------------------------------------------------------------ */
   cards: [
     {
+      id: "crazy",
+      keyword: "CRAZY",
+      logo: "assets/logos/claude.svg",
+      title: "Claude Se Game Banao, CrazyGames Par Daalo (Comment GAME)",
+      desc: "**Bina coding** HTML5 game banao, CrazyGames par submit karo, ads ki kamai ka hissa — poori step-by-step guide, comment mein GAME likho.",
+      file: "files/005.pdf.b64",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.25 MB · 3 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "🎮",
+      pages: "3 pages",
+      device: "Laptop",
+      badge: "NEW",
+      color: "#7C3AED",
+      showFrom: ""
+    },
+    {
       id: "youtube",
       keyword: "YOUTUBE",
       logo: "assets/logos/claude.svg",
