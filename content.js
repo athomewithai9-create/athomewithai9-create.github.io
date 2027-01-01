@@ -66,6 +66,24 @@ window.SITE = {
      ------------------------------------------------------------ */
   cards: [
     {
+      id: "studio",
+      keyword: "STUDIO",
+      logo: "assets/logos/claude.svg",
+      title: "Phone Par Claude Reel Studio (Zip Setup, Free Plan)",
+      desc: "**Zip ki teen file** Claude mein upload karo, ek line likho — script, animation aur caption wala reel setup taiyaar. Zip file comment STUDIO par DM mein milegi.",
+      file: "files/008.pdf.b64",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.1 MB · 3 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "🎬",
+      pages: "3 pages",
+      device: "Phone / Laptop",
+      badge: "NEW",
+      color: "#D97757",
+      showFrom: ""
+    },
+    {
       id: "gemini",
       keyword: "GEMINI",
       logo: "assets/logos/gemini.svg",
