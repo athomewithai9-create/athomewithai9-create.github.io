@@ -66,6 +66,24 @@ window.SITE = {
      ------------------------------------------------------------ */
   cards: [
     {
+      id: "auto",
+      keyword: "AUTO",
+      logo: "assets/logos/instagram.svg",
+      title: "Claude Ko Instagram Se Connect Karo (AUTO Connector)",
+      desc: "**AUTO connector** se Claude ko Instagram se connect karo — profile breakdown, content calendar aur ready copy-paste prompts, bina coding.",
+      file: "files/006.pdf.b64",
+      fileLabel: "Download PDF",
+      fileSize: "PDF · 0.1 MB · 3 pages",
+      link: "",
+      linkLabel: "",
+      emoji: "📸",
+      pages: "3 pages",
+      device: "Laptop",
+      badge: "NEW",
+      color: "#E1306C",
+      showFrom: ""
+    },
+    {
       id: "crazy",
       keyword: "CRAZY",
       logo: "assets/logos/claude.svg",
