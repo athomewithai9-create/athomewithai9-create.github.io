@@ -52,11 +52,24 @@
     } catch (e) {}
     countHit("page-views", function (v) { showVisitorCount({ value: v }); });
   }
+  function countUp(el, target, suffix) {
+    if (!el) return;
+    if (reduced || target <= 0) { el.textContent = target.toLocaleString("en-IN") + suffix; return; }
+    var start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min(1, (ts - start) / 1100);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased).toLocaleString("en-IN") + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
   function showVisitorCount(d) {
     var el = $("visitor-count");
     if (!el || !d || typeof d.value !== "number") return;
-    el.textContent = d.value.toLocaleString("en-IN") + " visitors aa chuke hain";
     el.hidden = false;
+    countUp(el, d.value, " visitors aa chuke hain");
   }
 
   /* Binaries are stored as base64 text (*.b64) so the whole site can be
@@ -216,7 +229,7 @@
       (c.color ? ' style="--tile:' + esc(c.color) + '"' : "") + ">" +
       '<button class="copy" type="button" aria-label="Copy link">' + linkIcon() + "<span>" + esc(B.copiedLabel || "Copied!") + "</span></button>" +
       '<span class="badge"' + (c.badge ? "" : " hidden") + "><i></i>" + esc(c.badge || "") + "</span>" +
-      '<div class="head"><span class="tile" aria-hidden="true"><img src="' + esc(c.logo || "assets/avatar.jpg.b64") + '" width="56" height="56" alt=""></span>' +
+      '<div class="head"><span class="tile" aria-hidden="true"><img src="' + esc(c.logo || "assets/avatar.jpg.b64") + '" width="74" height="74" loading="lazy" alt=""></span>' +
       '<div><span class="chip">Keyword</span><h2 class="keyword">' + esc(c.keyword) + "</h2></div></div>" +
       "<h3>" + esc(c.title) + "</h3>" +
       '<p class="desc">' + marked(c.desc) + "</p>" +
@@ -251,11 +264,13 @@
 
   function renderStats() {
     var count = live.filter(function (c) { return !!c.file; }).length;
-    var items = ['<li><b>' + count + "</b> " + esc(B.resultWord ? B.resultWord + "s" : "guides") + "</li>"];
+    var items = ['<li><b data-countup="' + count + '">0</b> ' + esc(B.resultWord ? B.resultWord + "s" : "guides") + "</li>"];
     (SITE.extras || []).forEach(function (x) {
       items.push("<li><b>" + esc(x.value) + "</b> " + esc(x.label) + "</li>");
     });
     $("stats").innerHTML = items.join("");
+    var cu = document.querySelector("[data-countup]");
+    if (cu) countUp(cu, parseInt(cu.getAttribute("data-countup"), 10) || 0, "");
   }
 
   function copyLink(c, btn) {
@@ -338,6 +353,20 @@
       });
     }, { rootMargin: "0px 0px -6% 0px", threshold: .08 });
     els.forEach(function (e) { io.observe(e); });
+  }
+
+  function setupTilt() {
+    if (reduced || !window.matchMedia || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+    live.forEach(function (c) {
+      var node = c.node; if (!node) return;
+      node.addEventListener("pointermove", function (e) {
+        var r = node.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - .5;
+        var y = (e.clientY - r.top) / r.height - .5;
+        node.style.transform = "perspective(900px) rotateX(" + (-y * 5).toFixed(2) + "deg) rotateY(" + (x * 6).toFixed(2) + "deg) translateY(-7px)";
+      });
+      node.addEventListener("pointerleave", function () { node.style.transform = ""; });
+    });
   }
 
   function setupSticky() {
@@ -485,6 +514,7 @@
     renderCards();
     renderStats();
     setupReveal();
+    setupTilt();
     setupSticky();
     setupKeys();
 
