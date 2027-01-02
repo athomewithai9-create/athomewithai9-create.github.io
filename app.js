@@ -27,6 +27,38 @@
     return String(s || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   }
 
+  /* Free visitor counter (Abacus, no signup, no personal data).
+     Counts page views + guide opens per keyword. Fails silently. */
+  var COUNT_NS = "athomewithai9-create.github.io";
+  function countHit(key, cb) {
+    try {
+      fetch("https://abacus.jasoncameron.dev/hit/" + COUNT_NS + "/" + encodeURIComponent(key),
+        { mode: "cors", cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (cb && d && typeof d.value === "number") cb(d.value); })
+        .catch(function () {});
+    } catch (e) {}
+  }
+  function countPageView() {
+    try {
+      if (sessionStorage.getItem("rf_counted_view") === "1") {
+        fetch("https://abacus.jasoncameron.dev/get/" + COUNT_NS + "/page-views",
+          { mode: "cors", cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(showVisitorCount).catch(function () {});
+        return;
+      }
+      sessionStorage.setItem("rf_counted_view", "1");
+    } catch (e) {}
+    countHit("page-views", function (v) { showVisitorCount({ value: v }); });
+  }
+  function showVisitorCount(d) {
+    var el = $("visitor-count");
+    if (!el || !d || typeof d.value !== "number") return;
+    el.textContent = d.value.toLocaleString("en-IN") + " visitors aa chuke hain";
+    el.hidden = false;
+  }
+
   /* Binaries are stored as base64 text (*.b64) so the whole site can be
      updated as UTF-8 files. They are decoded back to the exact original
      bytes in the browser; visible UI and behaviour stay the same. */
@@ -332,7 +364,7 @@
     clearBtn.addEventListener("click", function () { search.value = ""; filter(""); search.focus(); });
   }
 
-  var currentFile = "", lastFocus = null;
+  var currentFile = "", lastFocus = null, currentKeyword = "";
 
   function pop(url) {
     var w = window.open(url, "_blank");
@@ -364,6 +396,7 @@
      returning lands on the viewer with the PDF, never on the gate.
      ZIPs download and the user stays on this page, gate closed. */
   function goToFile(url) {
+    if (currentKeyword) countHit("pdf-" + currentKeyword);
     if (isZip(url)) {
       if (isB64(url)) downloadB64(url).catch(function () { location.href = url; });
       else location.href = url;
@@ -376,6 +409,12 @@
   function openGate(url, trigger) {
     currentFile = url;
     lastFocus = trigger || null;
+    currentKeyword = "";
+    try {
+      var card = trigger && trigger.closest ? trigger.closest(".card") : null;
+      var kw = card ? card.querySelector(".keyword") : null;
+      if (kw) currentKeyword = keyOf(kw.textContent);
+    } catch (e) {}
     if (gatePassed(url)) { goToFile(url); return; }  // follow already clicked once
     var link = $("gate-link"), note = $("gate-note"), g = $("gate");
     if (link) link.href = isB64(url) && !isZip(url) ? viewerUrl(url) : url;
@@ -439,6 +478,7 @@
     } catch (e) {}
 
     applyBrand();
+    countPageView();
     hydrateB64Images(document);
     setDate();
     setupGate();
