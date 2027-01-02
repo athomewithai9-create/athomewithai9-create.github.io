@@ -39,18 +39,14 @@
         .catch(function () {});
     } catch (e) {}
   }
+  /* Counting chalu hai (stats hum backend par dekhte hain),
+     lekin visitor count public website par NAHI dikhaya jata. */
   function countPageView() {
     try {
-      if (sessionStorage.getItem("rf_counted_view") === "1") {
-        fetch("https://abacus.jasoncameron.dev/get/" + COUNT_NS + "/page-views",
-          { mode: "cors", cache: "no-store" })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(showVisitorCount).catch(function () {});
-        return;
-      }
+      if (sessionStorage.getItem("rf_counted_view") === "1") return;
       sessionStorage.setItem("rf_counted_view", "1");
     } catch (e) {}
-    countHit("page-views", function (v) { showVisitorCount({ value: v }); });
+    countHit("page-views");
   }
   function countUp(el, target, suffix) {
     if (!el) return;
@@ -65,13 +61,6 @@
     }
     requestAnimationFrame(step);
   }
-  function showVisitorCount(d) {
-    var el = $("visitor-count");
-    if (!el || !d || typeof d.value !== "number") return;
-    el.hidden = false;
-    countUp(el, d.value, " visitors aa chuke hain");
-  }
-
   /* Binaries are stored as base64 text (*.b64) so the whole site can be
      updated as UTF-8 files. They are decoded back to the exact original
      bytes in the browser; visible UI and behaviour stay the same. */
@@ -336,7 +325,7 @@
   }
 
   function setupReveal() {
-    var els = [].slice.call(document.querySelectorAll(".steps li, .card, .tip, .foot"));
+    var els = [].slice.call(document.querySelectorAll(".steps li, .card, .tip, .foot, .section-label, .find, .marquee"));
     if (reduced || !("IntersectionObserver" in window) || location.hash) {
       els.forEach(function (e) { e.classList.add("in"); });
       return;
@@ -544,19 +533,28 @@ ready(function(){
   /* scroll progress + parallax */
   var bar=document.getElementById("scroll-progress");
   var cover=document.querySelector(".cover"),avatar=document.querySelector(".avatar-wrap"),
-      orbit=document.querySelector(".logo-orbit"),g1=document.querySelector(".g1"),g2=document.querySelector(".g2");
+      orbit=document.querySelector(".logo-orbit"),g1=document.querySelector(".g1"),g2=document.querySelector(".g2"),
+      heroCopy=document.querySelector(".hero-copy"),marquee=document.querySelector(".marquee"),
+      dots=document.querySelector(".dots"),nav=document.querySelector(".topnav"),lastY=0;
   var ticking=false;
   function onScroll(){
     if(ticking)return;ticking=true;
     requestAnimationFrame(function(){
       var y=window.scrollY||0,h=document.documentElement.scrollHeight-innerHeight;
       if(bar)bar.style.transform="scaleX("+(h>0?Math.min(1,y/h):0)+")";
-      if(y<900){
-        if(cover)cover.style.translate="0 "+(y*.14)+"px";
-        if(avatar)avatar.style.translate="0 "+(y*-.05)+"px";
-        if(orbit)orbit.style.translate="0 "+(y*.22)+"px";
-        if(g1)g1.style.translate="0 "+(y*.08)+"px";
-        if(g2)g2.style.translate="0 "+(y*-.06)+"px";
+      var vel=Math.max(-1,Math.min(1,(y-lastY)/60));lastY=y;
+      if(bar)bar.style.height=(4+Math.abs(vel)*5)+"px";
+      if(nav)nav.style.boxShadow=y>40?"0 18px 40px -18px rgba(23,17,12,.85)":"";
+      if(dots)dots.style.translate="0 "+(y*.18%26)+"px";
+      if(y<1100){
+        var hp=Math.min(1,y/700);
+        if(cover){cover.style.translate="0 "+(y*.16)+"px";cover.style.rotate=(2.5-hp*4.5)+"deg";}
+        if(avatar)avatar.style.translate="0 "+(y*-.07)+"px";
+        if(orbit)orbit.style.translate="0 "+(y*.26)+"px";
+        if(g1)g1.style.translate="0 "+(y*.1)+"px";
+        if(g2)g2.style.translate="0 "+(y*-.08)+"px";
+        if(heroCopy){heroCopy.style.translate="0 "+(y*-.09)+"px";heroCopy.style.opacity=String(1-hp*.55);}
+        if(marquee)marquee.style.translate=(y*-.12)+"px 0";
       }
       ticking=false;
     });
