@@ -19,41 +19,45 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" as="fetch" href="assets/avatar.jpg.b64" crossorigin>
 <script>document.documentElement.className = "js";</script>
-<link rel="stylesheet" href="styles.css?v=20270102peak">
+<link rel="stylesheet" href="styles.css?v=20270102v3">
 </head>
 <body>
+<div id="intro" aria-hidden="true"><div class="intro-inner"><div class="intro-ring"><img src="assets/avatar.jpg.b64" alt=""></div><div class="intro-name">Repo<span>Findss</span></div><div class="intro-bar"><i></i></div></div></div>
+<div id="scroll-progress" aria-hidden="true"></div>
+<canvas id="particles" aria-hidden="true"></canvas>
+<div id="cursor-glow" aria-hidden="true"></div>
 <a class="skip" href="#guides">Skip to guides</a>
 
 <!-- soft, static background — no animation loops = fast on phones -->
 <div class="bg" aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="dots"></i><i class="grain"></i></div>
 
-<header class="hero wrap" id="top">
-  <div class="cover"><img src="assets/banner.svg" width="1200" height="450" alt="RepoFindss banner" fetchpriority="high"><span class="date-tag" id="date-tag">31 Dec 2026</span></div>
-
-  <div class="logo-orbit" aria-hidden="true">
-    <i class="lo1"><img src="assets/logos/claude.svg" alt=""></i>
-    <i class="lo2"><img src="assets/logos/instagram.svg" alt=""></i>
-    <i class="lo3"><img src="assets/logos/muse.svg" alt=""></i>
-    <i class="lo4"><img src="assets/logos/gemini.svg" alt=""></i>
-  </div>
-
-  <div class="avatar-wrap">
-    <img src="assets/avatar.jpg.b64" width="132" height="132" alt="@repofindss profile photo" fetchpriority="high">
-  </div>
-
+<nav class="topnav"><span class="brandmark"><img src="assets/avatar.jpg.b64" alt="">Repo<em>Findss</em></span><span class="nav-tag">FREE GUIDES · HINGLISH</span><a class="nav-follow" href="https://www.instagram.com/repofindss/" target="_blank" rel="noopener">Follow ↗</a></nav>
+<header class="hero" id="top">
+  <div class="hero-grid">
+  <div class="hero-copy">
+  <p class="eyebrow">● REEL DEKHA? GUIDE YAHAN HAI</p>
   <p class="handle" id="handle">@repofindss</p>
   <h1 id="headline">Free guides, <span>roz naye</span> 🔥</h1>
   <p class="lead" id="lead">Reel dekha? Poori guide yahan hai. Sab PDF <b>free</b>, simple Hinglish me.</p>
-
-  <ul class="stats" id="stats">
-    <li><b>1</b> free guide</li>
-  </ul>
-
+  <ul class="stats" id="stats"><li><b>1</b> free guide</li></ul>
   <div class="cta">
     <a class="btn primary" id="hero-follow" href="https://www.instagram.com/repofindss/" target="_blank" rel="noopener">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 4a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>
       <span>Follow @repofindss</span>
     </a>
+  </div>
+  </div>
+  <div class="hero-visual">
+    <div class="cover"><img src="assets/banner.svg" width="1200" height="450" alt="RepoFindss banner" fetchpriority="high"><span class="date-tag" id="date-tag">31 Dec 2026</span></div>
+    <div class="logo-orbit" aria-hidden="true">
+      <i class="lo1"><img src="assets/logos/claude.svg" alt=""></i>
+      <i class="lo2"><img src="assets/logos/instagram.svg" alt=""></i>
+      <i class="lo3"><img src="assets/logos/muse.svg" alt=""></i>
+      <i class="lo4"><img src="assets/logos/gemini.svg" alt=""></i>
+    </div>
+    <div class="avatar-wrap"><img src="assets/avatar.jpg.b64" width="132" height="132" alt="@repofindss profile photo" fetchpriority="high"></div>
+    <p class="visual-caption">AI TOOLS ✦ GITHUB GEMS ✦ FREE PDF</p>
+  </div>
   </div>
   <div class="marquee" aria-hidden="true"><div class="marquee-track">
     <span>SKILL ✦ TUBE ✦ STUDIO ✦ GEMINI ✦ AUTO ✦ CRAZY ✦ YOUTUBE ✦ GAME ✦ MUSE ✦ ANIMATE ✦ UIUX ✦ REEL ✦</span>
@@ -61,14 +65,14 @@
   </div></div>
 </header>
 
-<main class="wrap">
+<main class="wrap"><p class="section-label">01 — KAISE MILEGI GUIDE</p>
   <ol class="steps" id="steps">
     <li><b>1</b>Reel me keyword dekho</li>
     <li><b>2</b>Yahan search karo</li>
     <li><b>3</b>Guide kholo</li>
   </ol>
 
-  <div class="find">
+  <div class="find"><p class="section-label light">02 — KEYWORD SEARCH KARO</p>
     <div class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <label class="sr" for="q">Search guides</label>
@@ -121,6 +125,6 @@
 </div>
 
 <script src="content.js?v=20270101a"></script>
-<script src="app.js?v=20270102peak"></script>
+<script src="app.js?v=20270102v3"></script>
 </body>
 </html>
