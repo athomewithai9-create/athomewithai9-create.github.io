@@ -16,9 +16,15 @@ a{color:inherit}img{max-width:100%;display:block}button{font:inherit}
 #scroll-progress{position:fixed;top:0;left:0;right:0;height:4px;transition:height .25s;z-index:90;transform-origin:0 50%;transform:scaleX(0);
 background:linear-gradient(90deg,var(--orange-d),var(--orange),var(--amber));box-shadow:0 2px 14px rgba(226,84,42,.6)}
 #particles{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
-#cursor-glow{position:fixed;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:0;opacity:0;transition:opacity .4s;
-background:radial-gradient(circle,rgba(242,169,59,.22),transparent 65%);transform:translate(-50%,-50%)}
-@media(hover:none){#cursor-glow{display:none}}
+#cursor-glow{position:fixed;left:0;top:0;width:540px;height:540px;border-radius:50%;pointer-events:none;z-index:44;opacity:0;
+background:radial-gradient(circle,rgba(255,214,150,.5) 0%,rgba(242,169,59,.34) 24%,rgba(226,84,42,.18) 46%,transparent 68%);
+transform:translate(-50%,-50%);will-change:transform,opacity}
+#cursor-glow::before{content:"";position:absolute;inset:37%;border-radius:50%;
+background:radial-gradient(circle,rgba(255,240,214,.95),rgba(242,169,59,.55) 55%,transparent 72%)}
+#cursor-glow::after{content:"";position:absolute;inset:43.5%;border-radius:50%;border:2px solid rgba(226,84,42,.4);
+box-shadow:0 0 26px 6px rgba(242,169,59,.5),inset 0 0 18px rgba(255,214,150,.8)}
+#cursor-trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+@media(hover:none),(max-width:640px){#cursor-glow{width:300px;height:300px}}
 .bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
  radial-gradient(900px 500px at 85% -5%,rgba(242,169,59,.28),transparent 60%),
  radial-gradient(700px 500px at -10% 35%,rgba(226,84,42,.14),transparent 60%),linear-gradient(180deg,#FFF8EE,#FDF0DE 55%,#FFF8EE)}
@@ -258,7 +264,7 @@ border:3px solid var(--ink);box-shadow:12px 14px 0 var(--orange);animation:gateP
 .viewer-frame.ready{display:block;animation:pop .8s var(--ease) both}
 .viewer-tip{color:var(--soft);font-size:13.5px;text-align:center;margin:14px 4px 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
-#intro,#particles,#cursor-glow{display:none!important}.js .reveal,.js .card.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+#intro,#particles,#cursor-glow,#cursor-trail{display:none!important}.js .reveal,.js .card.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
 
 /* ===== MOBILE FIX — 360-430px, koi crop/overflow nahi ===== */
 html,body{max-width:100%;overflow-x:clip}
